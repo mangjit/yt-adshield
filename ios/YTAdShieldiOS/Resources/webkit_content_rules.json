@@ -1,0 +1,56 @@
+[
+  {
+    "trigger": {
+      "url-filter": "^https?://(googleads|pubads|securepubads)\\.g\\.doubleclick\\.net/.*",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://(pagead2|tpc)\\.googlesyndication\\.com/.*",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://adservice\\.google\\.com/.*",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://.*\\.youtube\\.com/(pagead/|api/stats/ads|ptracking|get_midroll_info|youtubei/v1/player/ad_break).*",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://.*\\.google\\.[a-z.]+/pagead/lvz.*",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://static\\.doubleclick\\.net/instream/ad_status\\.js",
+      "if-domain": ["*youtube.com"]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  }
+]

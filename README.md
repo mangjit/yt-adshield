@@ -1,54 +1,41 @@
-# YT AdShield (Browser Extension + Samsung Tizen TV)
+# YT AdShield (Desktop + Samsung Tizen TV + Android + iPhone)
 
-A lightweight YouTube ad-blocking suite engineered from live Reverse-Engineer-Anything (REA) network, script, and DOM analysis of both YouTube Web (`WEB`) and YouTube TV (`TVHTML5` / `kabuki`).
+A lightweight, cross-platform YouTube ad-blocking suite engineered from live Reverse-Engineer-Anything (REA) network, script, and DOM analysis of YouTube Web (`WEB`), YouTube TV (`TVHTML5` / `kabuki`), and YouTube Mobile (`MWEB`).
 
-## Repository Layout
+## Supported Platforms
 
-| Directory | Platform | Description |
+| Directory | Platform | Highlights |
 | :--- | :--- | :--- |
-| [`extension/`](extension/) | **Edge / Chrome / Brave (Desktop)** | Manifest V3 browser extension (15 DNR rules + `MAIN`-world payload sanitizer + cosmetic CSS + fallback ad-skipper + popup UI) |
-| [`tizen-tv/`](tizen-tv/) | **Samsung Tizen Smart TV (Tizen 3.0–8.0+)** | TizenBrew module (`userScript.js`) + standalone Tizen `.wgt` app + zero-dependency LAN injection proxy + Samsung Remote OSD + SponsorBlock |
+| [`extension/`](extension/) | **Edge / Chrome / Brave** | Manifest V3 extension — 15 DNR rules, `MAIN`-world payload sanitizer, cosmetic CSS, fallback ad-skipper, dark-mode popup |
+| [`tizen-tv/`](tizen-tv/) | **Samsung Tizen Smart TV (3.0–8.0+)** | TizenBrew module (`mangjit/yt-adshield`) + standalone `.wgt` app + LAN proxy + Samsung Remote GREEN-button Settings OSD + SponsorBlock |
+| [`android/`](android/) | **Android (8.0+ / API 26+)** | Native Kotlin WebView app — `shouldInterceptRequest` ad blocking, `document_start` JS sanitizer, Picture-in-Picture, Background Audio, SponsorBlock |
+| [`ios/`](ios/) | **iPhone & iPad (iOS 15.0+)** | Native SwiftUI + `WKWebView` app (`WKContentRuleList` + `WKUserScript` + Background Audio + PiP) **plus** Safari Userscript (`mobile-shared/yt-adshield-mobile.user.js`) |
+| [`mobile-shared/`](mobile-shared/) | **Shared Mobile Core** | Shared `MWEB` ad-blocking engine, Apple WebKit content blocker rules, and zero-sideload iOS Safari Userscript |
 
 ---
 
-## 1. Browser Extension (Microsoft Edge / Google Chrome)
+## Quick Install by Platform
 
-### Install from Release
-1. Download **`yt-adshield-extension-v1.0.0.zip`** from the [Releases](https://github.com/mangjit/yt-adshield/releases/latest) page and unzip it (or use the `extension/` folder directly).
-2. Open `edge://extensions` (Edge) or `chrome://extensions` (Chrome).
-3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the extracted folder (or `extension/`).
+### 1. Desktop Browser (Edge / Chrome / Brave)
+1. Download `yt-adshield-extension-v1.0.0.zip` from [Releases](https://github.com/mangjit/yt-adshield/releases) and unzip it (or use `extension/`).
+2. Open `edge://extensions` or `chrome://extensions` → enable **Developer mode** → **Load unpacked**.
 
-### How It Works
-- **Declarative Net Request (`extension/rules/adblock_rules.json`):** Blocks YouTube/DoubleClick/PageAd endpoints for `youtube.com` initiators only while allowing `static.doubleclick.net/instream/ad_status.js` (`window.google_ad_status = 1`) to avoid anti-adblock popups.
-- **MAIN-World Interceptor (`extension/src/page_interceptor.js`):** Strips `adPlacements`, `playerAds`, `adSlots`, `adBreakHeartbeatParams`, `mealbarPromoRenderer`, and feed/companion ad slots from `ytInitialPlayerResponse`, `ytInitialData`, `fetch`, and `XHR`.
-- **Cosmetic & Fallback Skipper (`extension/src/content.js`, `extension/src/cosmetic.css`):** Removes ad slots and mutes/fast-forwards/skips any server-side ad that slips through, restoring original mute & playback speed afterward.
+### 2. Samsung Tizen Smart TV
+- **TizenBrew (Recommended):** Add **`mangjit/yt-adshield`** in TizenBrew Module Manager and press **GREEN** on your Samsung remote for settings.
+- **Standalone `.wgt` + LAN Proxy:** Sign/install `YTAdShieldTV.wgt` in Developer Mode and run `node tizen-tv/proxy/server.js`.
 
----
+### 3. Android
+- Download the compiled **`YTAdShield-Android.apk`** from the [Actions](https://github.com/mangjit/yt-adshield/actions) tab or [Releases](https://github.com/mangjit/yt-adshield/releases) and install on Android 8.0+.
+- Or open `android/` in Android Studio and run `gradle assembleDebug`.
 
-## 2. Samsung Tizen Smart TV (`tizen-tv/`)
+### 4. iPhone / iPad (iOS)
+- **Zero-Sideload (Safari Userscript):** Install the free **Userscripts** app from the App Store, enable it in **Settings → Safari → Extensions**, and add `mobile-shared/yt-adshield-mobile.user.js`.
+- **Standalone iOS App (`.ipa`):** Download **`YTAdShield-iOS-unsigned.ipa`** from [Actions](https://github.com/mangjit/yt-adshield/actions) or [Releases](https://github.com/mangjit/yt-adshield/releases) and sideload via **AltStore**, **SideStore**, or **Sideloadly** (or build from `ios/` with `xcodegen generate` in Xcode).
 
-### Option A: TizenBrew Module (Recommended — No PC Needed)
-1. Install **TizenBrew** on your Samsung Tizen Smart TV.
-2. Open **TizenBrew Module Manager** and add **`mangjit/yt-adshield`**.
-3. Launch **YT AdShield TV** from TizenBrew.
-4. Press the **GREEN** button on your Samsung Remote (`keyCode 404`) anytime inside YouTube TV to open the 10-foot Settings OSD (Ad Blocker, Masthead Hiding, SponsorBlock, Shorts Hiding, Live Stats).
-
-### Option B: Standalone Tizen `.wgt` App + LAN Proxy
-1. Download **`YTAdShieldTV.wgt`** (or build from `tizen-tv/tizen-app/`) and sign/install it onto your TV in Developer Mode via Tizen Studio (`tizen package -t wgt -s <profile>`).
-2. On a PC/NAS on the same network, run:
-   ```bash
-   node tizen-tv/proxy/server.js
-   ```
-3. Launch **YT AdShield TV** on your Samsung TV and connect to `http://<YOUR_PC_IP>:8899/tv`.
-
----
-
-## Release Assets (`v1.0.0`)
-- `yt-adshield-extension-v1.0.0.zip` — Ready-to-load Chromium Manifest V3 extension
-- `YTAdShieldTV.wgt` — Samsung Tizen TV Web App package
-- `userScript.js` — Standalone YouTube TV (`TVHTML5`) userscript
-- `yt-adshield-tizen-tv-v1.0.0.zip` — Complete Samsung Tizen TV app + LAN proxy bundle
+## Automated Builds (GitHub Actions)
+Every push to `android/`, `ios/`, or `mobile-shared/` runs [build-mobile.yml](.github/workflows/build-mobile.yml) to compile:
+- `YTAdShield-Android.apk` (Ubuntu runner, Gradle 8.11 + JDK 17)
+- `YTAdShield-iOS-unsigned.ipa` (macOS runner, XcodeGen + `xcodebuild`)
 
 ## License
 MIT
