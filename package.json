@@ -1,0 +1,24 @@
+{
+  "name": "yt-adshield",
+  "version": "1.0.0",
+  "description": "YouTube AdShield suite — Manifest V3 browser extension + Samsung Tizen Smart TV (TizenBrew & .wgt) ad blocker, engineered from live REA analysis.",
+  "appName": "YT AdShield TV",
+  "packageType": "app",
+  "appPath": "https://www.youtube.com/tv",
+  "main": "tizen-tv/dist/userScript.js",
+  "scripts": {
+    "build:tizen": "node tizen-tv/scripts/build.js",
+    "proxy:tizen": "node tizen-tv/proxy/server.js"
+  },
+  "keywords": [
+    "youtube",
+    "adblocker",
+    "manifest-v3",
+    "chrome-extension",
+    "edge-extension",
+    "tizen",
+    "tizenbrew",
+    "samsung-tv"
+  ],
+  "license": "MIT"
+}

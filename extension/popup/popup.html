@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YT AdShield</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>YT AdShield</h1>
+          <span class="subtitle">Manifest V3 • REA</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable YT AdShield">
+        <input type="checkbox" id="toggle-enabled" checked>
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="status-banner" id="status-banner">
+      <span class="status-dot"></span>
+      <span id="status-text">Protection Active</span>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">This Tab</span>
+        <span class="stat-value" id="stat-tab">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Blocked</span>
+        <span class="stat-value" id="stat-total">0</span>
+      </div>
+    </section>
+
+    <section class="breakdown">
+      <div class="breakdown-row">
+        <span>Player &amp; API Payloads Stripped</span>
+        <strong id="stat-payload">0</strong>
+      </div>
+      <div class="breakdown-row">
+        <span>Feed &amp; Banner Elements Removed</span>
+        <strong id="stat-dom">0</strong>
+      </div>
+      <div class="breakdown-row">
+        <span>Fallback Ad Skips</span>
+        <strong id="stat-skipped">0</strong>
+      </div>
+    </section>
+
+    <section class="controls">
+      <label class="control-item">
+        <span>Strip Player &amp; Innertube Ads</span>
+        <input type="checkbox" id="toggle-payloads" checked>
+      </label>
+      <label class="control-item">
+        <span>Hide Feed &amp; Companion Ads</span>
+        <input type="checkbox" id="toggle-cosmetic" checked>
+      </label>
+      <label class="control-item">
+        <span>Auto-Skip Player Fallback</span>
+        <input type="checkbox" id="toggle-skip" checked>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <button id="btn-reset" class="btn-secondary" type="button">Reset Stats</button>
+      <button id="btn-reload" class="btn-primary" type="button">Reload Tab</button>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+/* YT AdShield - Cosmetic Ad & Promo Hiding Rules
+   Active only when html[data-yt-adshield-cosmetic="1"] is set (default on) */
+
+html:not([data-yt-adshield-cosmetic="0"]) ytd-ad-slot-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-in-feed-ad-layout-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-banner-promo-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-statement-banner-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-action-companion-ad-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-companion-slot-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-promoted-sparkles-web-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-promoted-sparkles-text-search-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-promoted-video-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-compact-promoted-video-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-display-ad-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-player-legacy-desktop-watch-ads-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-ads-engagement-panel-content-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-mealbar-promo-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-brand-video-shelf-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-brand-video-singleton-renderer,
+html:not([data-yt-adshield-cosmetic="0"]) ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+html:not([data-yt-adshield-cosmetic="0"]) ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+html:not([data-yt-adshield-cosmetic="0"]) ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+html:not([data-yt-adshield-cosmetic="0"]) #masthead-ad,
+html:not([data-yt-adshield-cosmetic="0"]) #player-ads,
+html:not([data-yt-adshield-cosmetic="0"]) #panels ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+html:not([data-yt-adshield-cosmetic="0"]) .ytp-ad-overlay-container,
+html:not([data-yt-adshield-cosmetic="0"]) .ytp-ad-message-container,
+html:not([data-yt-adshield-cosmetic="0"]) .ytp-ad-image-overlay,
+html:not([data-yt-adshield-cosmetic="0"]) .ytp-ad-text-overlay,
+html:not([data-yt-adshield-cosmetic="0"]) .ytp-featured-product,
+html:not([data-yt-adshield-cosmetic="0"]) tp-yt-paper-dialog:has(ytd-enforcement-message-view-model) {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}

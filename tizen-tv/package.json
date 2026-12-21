@@ -1,0 +1,21 @@
+{
+  "name": "tizen-youtube-adshield",
+  "version": "1.0.0",
+  "description": "Ad-free YouTube TV (TVHTML5) module for Samsung Tizen Smart TVs (TizenBrew + standalone Tizen .wgt), engineered from live REA analysis.",
+  "appName": "YT AdShield TV",
+  "packageType": "app",
+  "appPath": "https://www.youtube.com/tv",
+  "main": "dist/userScript.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "proxy": "node proxy/server.js"
+  },
+  "keywords": [
+    "tizen",
+    "tizenbrew",
+    "samsung-tv",
+    "youtube-tv",
+    "adblocker"
+  ],
+  "license": "MIT"
+}
