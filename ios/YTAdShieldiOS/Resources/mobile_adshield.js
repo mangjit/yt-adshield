@@ -37,7 +37,10 @@
   var config = loadConfig();
   var pipModeActive = false;
   var lastKnownPlaying = false;
-  var lastUserPauseTs = 0;
+  var lastPlayingTs = 0;
+  var pipEntryGraceUntil = 0;
+  var allowExplicitPause = false;
+  var explicitUserPaused = false;
 
   // Anti-adblock bait check
   try {
@@ -111,13 +114,40 @@
     window.addEventListener('pagehide', suppressEvent, true);
     window.addEventListener('blur', suppressEvent, true);
 
-    // Track intentional user taps so we never override a manual pause
-    var markUserInteraction = function () {
-      lastUserPauseTs = Date.now();
-    };
-    window.addEventListener('touchstart', markUserInteraction, true);
-    window.addEventListener('pointerdown', markUserInteraction, true);
-    window.addEventListener('click', markUserInteraction, true);
+    // Intercept spurious system/YouTube auto-pause during PiP entry animation
+    if (typeof HTMLMediaElement !== 'undefined' && HTMLMediaElement.prototype && HTMLMediaElement.prototype.pause) {
+      var origMediaPause = HTMLMediaElement.prototype.pause;
+      HTMLMediaElement.prototype.pause = function () {
+        if (
+          config.enabled &&
+          !allowExplicitPause &&
+          !explicitUserPaused &&
+          Date.now() < pipEntryGraceUntil
+        ) {
+          return;
+        }
+        return origMediaPause.apply(this, arguments);
+      };
+    }
+
+    // Only treat clicks on actual Play/Pause controls as explicit user pauses
+    // (never treat a swipe-up gesture touchstart as a user pause!)
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      var ctrl = target.closest(
+        'button[aria-label*="Pause"], button[aria-label*="pause"], .player-control-play-pause-icon, .ytp-play-button'
+      );
+      if (ctrl) {
+        var v = getActiveVideo();
+        if (v && !v.paused) {
+          explicitUserPaused = true;
+          pipEntryGraceUntil = 0;
+        } else {
+          explicitUserPaused = false;
+        }
+      }
+    }, true);
   }
   installBackgroundPlayHook();
 
@@ -125,11 +155,11 @@
     return document.querySelector('video.html5-main-video') || document.querySelector('video');
   }
 
-  function ensurePlaying() {
+  function ensurePlaying(forceIfRecentlyPlaying) {
     var video = getActiveVideo();
-    if (!video) return;
-    // Resume if it was playing and wasn't paused by a direct user tap within the last 1.2s
-    if (video.paused && lastKnownPlaying && (Date.now() - lastUserPauseTs > 1200)) {
+    if (!video || explicitUserPaused) return;
+    var recentlyPlaying = lastKnownPlaying || (Date.now() - lastPlayingTs < 5000);
+    if (video.paused && (forceIfRecentlyPlaying ? recentlyPlaying : lastKnownPlaying)) {
       try {
         var p = video.play();
         if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -137,10 +167,36 @@
     }
   }
 
+  function bindVideoPiPGuard(video) {
+    if (!video || video.__ytAdShieldPipBound) return;
+    video.__ytAdShieldPipBound = true;
+    video.addEventListener('playing', function () {
+      explicitUserPaused = false;
+      lastPlayingTs = Date.now();
+    });
+    video.addEventListener('pause', function () {
+      if (config.enabled && !allowExplicitPause && !explicitUserPaused && Date.now() < pipEntryGraceUntil) {
+        setTimeout(function () {
+          ensurePlaying(true);
+        }, 50);
+      }
+    });
+  }
+
   function pollPlaybackState() {
     var video = getActiveVideo();
+    if (video) bindVideoPiPGuard(video);
     var playingNow = Boolean(video && !video.paused && !video.ended && video.readyState >= 2);
+    if (playingNow) {
+      lastPlayingTs = Date.now();
+      explicitUserPaused = false;
+    }
     if (playingNow !== lastKnownPlaying) {
+      // Do not flip playback state to paused during brief PiP entry resume window
+      if (!playingNow && Date.now() < pipEntryGraceUntil && !explicitUserPaused) {
+        ensurePlaying(true);
+        return;
+      }
       lastKnownPlaying = playingNow;
       var title = (document.title || 'YouTube').replace(/\s*-\s*YouTube\s*$/i, '');
       notifyPlaybackState(playingNow, title);
@@ -517,7 +573,7 @@
       }
       return config;
     },
-    setPipMode: function (active) {
+    setPipMode: function (active, shouldResume) {
       pipModeActive = Boolean(active);
       var root = document.documentElement;
       if (root && root.classList) {
@@ -525,26 +581,34 @@
         else root.classList.remove('yt-adshield-pip-mode');
       }
       syncCss();
-      if (pipModeActive) {
-        ensurePlaying();
-        setTimeout(ensurePlaying, 250);
-        setTimeout(ensurePlaying, 700);
+      if (pipModeActive && (shouldResume || lastKnownPlaying || (Date.now() - lastPlayingTs < 5000))) {
+        explicitUserPaused = false;
+        pipEntryGraceUntil = Date.now() + 3000;
+        var delays = [0, 120, 350, 750, 1300];
+        for (var i = 0; i < delays.length; i++) {
+          setTimeout(function () { ensurePlaying(true); }, delays[i]);
+        }
+      } else if (!pipModeActive) {
+        pipEntryGraceUntil = 0;
       }
     },
     ensurePlaying: function () {
-      ensurePlaying();
-      setTimeout(ensurePlaying, 250);
-      setTimeout(ensurePlaying, 700);
+      ensurePlaying(true);
+      setTimeout(function () { ensurePlaying(true); }, 250);
+      setTimeout(function () { ensurePlaying(true); }, 700);
     },
     togglePlayPause: function () {
       var video = getActiveVideo();
       if (!video) return;
       if (video.paused) {
+        explicitUserPaused = false;
         var p = video.play();
         if (p && typeof p.catch === 'function') p.catch(function () {});
       } else {
-        lastUserPauseTs = Date.now();
-        video.pause();
+        explicitUserPaused = true;
+        pipEntryGraceUntil = 0;
+        allowExplicitPause = true;
+        try { video.pause(); } finally { allowExplicitPause = false; }
       }
     }
   };

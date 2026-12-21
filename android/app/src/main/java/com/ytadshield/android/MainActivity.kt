@@ -413,15 +413,16 @@ class MainActivity : AppCompatActivity() {
         settingsButton.visibility = if (isInPictureInPictureMode || customView != null) View.GONE else View.VISIBLE
         applySafeAreaPadding()
 
-        // Switch YouTube video cleanly to full-frame PiP layout & keep playback running
-        webView.evaluateJavascript(
-            "window.__ytAdShieldMobile && window.__ytAdShieldMobile.setPipMode($isInPictureInPictureMode);",
-            null
-        )
+        val shouldResumeInPip = isInPictureInPictureMode && isMediaPlaying
         if (isInPictureInPictureMode) {
             webView.onResume()
             webView.resumeTimers()
         }
+        // Switch YouTube video cleanly to full-frame PiP layout & guard against swipe-up auto-pause
+        webView.evaluateJavascript(
+            "window.__ytAdShieldMobile && window.__ytAdShieldMobile.setPipMode($isInPictureInPictureMode, $shouldResumeInPip);",
+            null
+        )
     }
 
     override fun onResume() {
